@@ -4,7 +4,6 @@ mod state;
 mod tasks;
 
 use alloc::{borrow::Cow, boxed::Box, vec::Vec};
-use log::trace;
 
 use crate::{
     Json, JsonObject, JsonValue, POINTER_WIDTH,
@@ -27,7 +26,6 @@ impl JsonParser {
     /// Can only take UTF-8 inputs without BOM, convert your data
     /// to UTF-8 before passing it to this method.
     pub fn parse(data: Cow<'_, str>) -> Result<Json<'_>, JsonParsingError<'_>> {
-        trace!("Parsing json.");
         let (tasks, data) = Self::parse_json(data)?;
 
         if tasks.is_empty() {
@@ -64,7 +62,6 @@ impl JsonParser {
                 }
             };
 
-            trace!("Parsing json token {token:?}.");
             match state.process(&mut tasks, &mut stack, &token) {
                 Ok(new_state) => state = new_state,
                 Err(error_type) => {

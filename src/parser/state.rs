@@ -1,5 +1,4 @@
 use alloc::vec::Vec;
-use log::trace;
 
 use crate::{
     parser::{error::JsonParsingErrorType, stack::JsonParserStack, tasks::JsonParserTask},
@@ -43,7 +42,6 @@ impl JsonParserState {
         stack: &mut Vec<JsonParserStack>,
         token: &Token,
     ) -> Result<Self, JsonParsingErrorType> {
-        trace!("'root' consumed {token:?}");
         let Token {
             start,
             end,
@@ -105,7 +103,6 @@ impl JsonParserState {
         stack: &mut Vec<JsonParserStack>,
         token: &Token,
     ) -> Result<Self, JsonParsingErrorType> {
-        trace!("'object' consumed {token:?}");
         let Token {
             start,
             end,
@@ -158,7 +155,6 @@ impl JsonParserState {
     }
 
     fn object_with_key(key_index: usize, token: &Token) -> Result<Self, JsonParsingErrorType> {
-        trace!("'object_with_key' consumed {token:?}");
         let Token {
             start: _,
             end: _,
@@ -187,7 +183,6 @@ impl JsonParserState {
         stack: &mut Vec<JsonParserStack>,
         token: &Token,
     ) -> Result<Self, JsonParsingErrorType> {
-        trace!("'object_waiting_value' consumed {token:?}");
         let Token {
             start,
             end,
@@ -313,7 +308,6 @@ impl JsonParserState {
         stack: &mut Vec<JsonParserStack>,
         token: &Token,
     ) -> Result<Self, JsonParsingErrorType> {
-        trace!("'object_separator' consumed {token:?}");
         let Token {
             start: _,
             end: _,
@@ -356,7 +350,6 @@ impl JsonParserState {
         stack: &mut Vec<JsonParserStack>,
         token: &Token,
     ) -> Result<Self, JsonParsingErrorType> {
-        trace!("'array' consumed {token:?}");
         let Token {
             start,
             end,
@@ -501,7 +494,6 @@ impl JsonParserState {
         stack: &mut Vec<JsonParserStack>,
         token: &Token,
     ) -> Result<Self, JsonParsingErrorType> {
-        trace!("'array_separator' consumed {token:?}");
         let Token {
             start: _,
             end: _,

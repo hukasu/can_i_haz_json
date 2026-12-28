@@ -27,7 +27,6 @@ impl JsonParser {
     /// Can only take UTF-8 inputs without BOM, convert your data
     /// to UTF-8 before passing it to this method.
     pub fn parse(data: Cow<'_, str>) -> Result<Json<'_>, JsonParsingError<'_>> {
-        trace!("Parsing json.");
         let (tasks, data) = Self::parse_json(data)?;
 
         if tasks.is_empty() {
@@ -64,7 +63,6 @@ impl JsonParser {
                 }
             };
 
-            trace!("Parsing json token {token:?}.");
             match state.process(&mut tasks, &mut stack, &token) {
                 Ok(new_state) => state = new_state,
                 Err(error_type) => {
@@ -176,30 +174,39 @@ impl JsonParser {
                     unreachable!("Placeholder tasks should not reach compilation.");
                 }
                 JsonParserTask::Object { pairs } => {
+                    trace!("Object at {i} index.");
                     deferred_objects.push((i, pairs));
                 }
                 JsonParserTask::Array { values } => {
+                    trace!("Array at {i} index.");
                     deferred_arrays.push((i, values));
                 }
                 JsonParserTask::String { start, end } => {
                     let len = end.byte - start.byte - 2;
                     let offset = start.byte + 1;
 
-                    *json_value = JsonValue::String(&json_data[offset..(offset + len)]);
+                    let value = &json_data[offset..(offset + len)];
+                    trace!("String \'{}\' at {i} index.", &value[..len.min(32)]);
+                    *json_value = JsonValue::String(value);
                 }
                 JsonParserTask::Number { start, end } => {
                     let len = end.byte - start.byte;
                     let offset = start.byte;
 
-                    *json_value = JsonValue::Number(&json_data[offset..(offset + len)]);
+                    let value = &json_data[offset..(offset + len)];
+                    trace!("Number \'{}\' at {i} index.", value);
+                    *json_value = JsonValue::Number(value);
                 }
                 JsonParserTask::True => {
+                    trace!("True at {i} index.");
                     *json_value = JsonValue::True;
                 }
                 JsonParserTask::False => {
+                    trace!("False at {i} index.");
                     *json_value = JsonValue::False;
                 }
                 JsonParserTask::Null => {
+                    trace!("Null at {i} index.");
                     *json_value = JsonValue::Null;
                 }
             }
@@ -213,6 +220,7 @@ impl JsonParser {
     ) {
         let len = json_values.len();
         for (index, deferred_object) in deferred_objects {
+            trace!("Object at index {index} points to pairs {deferred_object:?}");
             let (head, tail) = object_values.split_at_mut(deferred_object.len());
             object_values = tail;
 
@@ -254,6 +262,7 @@ impl JsonParser {
     ) {
         let len = json_values.len();
         for (index, deferred_array) in deferred_arrays {
+            trace!("Array at index {index} points to values {deferred_array:?}");
             let (head, tail) = array_values.split_at_mut(deferred_array.len());
             array_values = tail;
 
